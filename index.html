@@ -61,6 +61,20 @@
     .eyebrow,.btn,.brand,.site-node,.path-tab.active,.tier .tag,.format small,.navlinks .ext,.foot-link,.hero-chip b,strong,b{font-weight:500}
     .hero-meta strong,.intel-card b,.network-fact strong,.format-number,.price,.system-core,.flow-core{font-weight:400}
     h1,h2{letter-spacing:-.03em}
+    /* Lead form */
+    .cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;position:relative;z-index:1}.cta-copy h2{font-size:clamp(2rem,3.8vw,3.4rem)}.cta-mark{z-index:0}
+    .lead-form{background:#fff;color:var(--ink);border-radius:20px;padding:34px;box-shadow:0 30px 80px rgba(22,34,43,.22)}.lead-form h3{margin:0 0 20px;font-size:1.35rem}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field label{font-size:.82rem;font-weight:500;color:var(--navy)}.field label span{color:var(--muted);font-weight:300}
+    .field input,.field select,.field textarea{font:inherit;font-weight:300;font-size:1rem;color:var(--ink);background:#f6fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+    .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}.field textarea{resize:vertical}
+    .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+    .cta .lead-form .btn-dark{margin-top:4px;width:100%;background:var(--ink);color:#fff;font-size:1rem;padding:15px 20px}.cta .lead-form .btn-dark:hover{background:var(--navy)}.cta .lead-form .btn-dark[disabled]{opacity:.6;cursor:wait}
+    .form-note{font-size:.8rem;color:var(--muted);margin:14px 0 0}.form-status{margin:10px 0 0;font-size:.95rem;min-height:1.2em}.form-status.err{color:#b3261e}.form-status.ok{color:var(--teal-d)}
+    .lead-form.sent .field,.lead-form.sent .field-row,.lead-form.sent .btn,.lead-form.sent .form-note{display:none}.lead-form.sent .form-status{font-size:1.1rem;color:var(--ink);margin:0}
+    .cta .form-note{font-size:.8rem}.cta .form-status{font-size:.95rem}.cta .lead-form.sent .form-status{font-size:1.1rem}
+    @media(max-width:900px){.cta-grid{grid-template-columns:1fr;gap:36px}}
+    @media(max-width:600px){.lead-form{padding:24px 20px}.field-row{grid-template-columns:1fr;gap:0}}
   </style>
 </head>
 <body>
@@ -395,12 +409,26 @@
 </div>
 </section>
     <section class="cta" id="connect">
-<div class="wrap reveal">
+<div class="wrap cta-grid reveal">
+<div class="cta-copy">
 <div class="eyebrow" style="color:var(--ink)">Beginning at MedPlex Fry Road</div>
 <h2>One smart platform. Fifteen Houston access points. Built to scale.</h2>
 <p>MedPlex Physician Network combines physician independence, connected care and AI-enabled infrastructure for patients, practices and employers.</p>
-<a class="btn" href="#top">Return to the network <span>→</span>
-</a>
+</div>
+<form class="lead-form" id="leadForm" novalidate>
+<h3>Connect with MedPlex</h3>
+<div class="field"><label for="lf-name">Name</label><input id="lf-name" name="name" type="text" autocomplete="name" required maxlength="120"></div>
+<div class="field"><label for="lf-email">Email</label><input id="lf-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+<div class="field-row">
+<div class="field"><label for="lf-phone">Phone <span>(optional)</span></label><input id="lf-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+<div class="field"><label for="lf-role">I am a</label><select id="lf-role" name="role"><option>Physician</option><option>Patient</option><option>Employer</option><option>Other</option></select></div>
+</div>
+<div class="field"><label for="lf-msg">How can we help? <span>(optional)</span></label><textarea id="lf-msg" name="message" rows="4" maxlength="4000"></textarea></div>
+<div class="hp" aria-hidden="true"><label>Website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+<button class="btn btn-dark" type="submit">Send message <span>→</span></button>
+<p class="form-note">Please do not include medical information in this form.</p>
+<p class="form-status" id="leadStatus" role="status" aria-live="polite"></p>
+</form>
 </div>
 <div class="cta-mark" aria-hidden="true">15</div>
 </section>
@@ -420,6 +448,7 @@
     const priceButtons=document.querySelectorAll('[data-pricing]');priceButtons.forEach(b=>b.addEventListener('click',()=>{priceButtons.forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.price').forEach(p=>p.innerHTML=p.dataset[b.dataset.pricing])}));
     const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
     const slides=document.querySelectorAll('.hero-visual .slide');if(slides.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let i=0;setInterval(()=>{slides[i].classList.remove('active');i=(i+1)%slides.length;slides[i].classList.add('active')},5000)}
+    const lf=document.getElementById('leadForm');if(lf){const st=document.getElementById('leadStatus'),btn=lf.querySelector('button');lf.addEventListener('submit',async e=>{e.preventDefault();st.className='form-status';st.textContent='';const d=Object.fromEntries(new FormData(lf));if(!d.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())){st.classList.add('err');st.textContent='Please enter your name and a valid email address.';return}btn.disabled=true;try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');lf.classList.add('sent');st.classList.add('ok');st.textContent='Thank you. Your message was sent and we will be in touch soon.'}catch(err){st.classList.add('err');st.textContent=err.message+' You can also try again in a moment.';btn.disabled=false}})}
     const menu=document.getElementById('menu'),nl=document.getElementById('navlinks');const setMenu=o=>{nl.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu')};menu.addEventListener('click',()=>setMenu(!nl.classList.contains('open')));nl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});matchMedia('(min-width:1041px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
   </script>
 </body></html>
